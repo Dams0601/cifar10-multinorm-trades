@@ -1,7 +1,44 @@
-# DataLab A3 — Robustesse adversariale sur CIFAR-10 (groupe 6)
+# Robustesse adversariale multi-normes sur CIFAR-10 : faut-il choisir quelles images attaquer en L2 ?
 
-Matéo Deschildre, Léon Hogenmuller, Damien Roy. Rapport : [report.pdf](report.pdf) (source dans [report/](report/)) ;
-présentation : [slides.pdf](slides.pdf) (source dans [slides/](slides/)).
+[![tests](https://github.com/Dams0601/cifar10-multinorm-trades/actions/workflows/tests.yml/badge.svg)](https://github.com/Dams0601/cifar10-multinorm-trades/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+Entraîner un PreActResNet-18 robuste **à la fois** en L∞ et en L2, avec le coût d'**une seule attaque par
+image**. Le projet compare, dans TRADES, un critère du premier ordre ρ = ‖g‖₁/‖g‖₂ qui choisit la norme image
+par image, un oracle « pire norme », et un simple tirage au hasard, avec un protocole à plusieurs seeds et IC 95 %.
+
+**Résultat principal** : ce qui compte, c'est d'*avoir* un terme L2, pas de bien choisir les images qui le
+reçoivent. Tirer 25 à 50 % des images au hasard en L2 donne +4,2 à +5,0 points de score pour le coût d'une
+attaque ; ρ reste sur la frontière tracée par le hasard. Une analyse en espérance l'explique : chaque variante
+à une attaque est TRADES avec deux termes KL pondérés.
+
+| Checkpoint soumis (TRADES `both`) | propre | L∞ (ε = 0,03) | L2 (ε = 0,5) | score |
+|---|---|---|---|---|
+| Test officiel, APGD-CE | 81,7 | 50,4 | 67,0 | **117,35** |
+| Test officiel, AutoAttack complet | | | | 113,1 |
+| Plateforme du cours | 81,67 | 50,43 | 66,98 | **117,41** (vs 108,0 au premier rendu) |
+
+![Score en fonction de la part p d'images attaquées en L2, et plan des deux précisions](docs/share_p.png)
+
+**Ce que le projet montre**
+- **Une question de recherche précise, une hypothèse réfutée proprement** : ρ ne bat pas le hasard
+  (sur le test à p = 25 %, un avantage de plus de 1,5 point est exclu).
+- **Un protocole rigoureux** : validation scindée en deux jeux (early stopping / comparaisons), test évalué une
+  seule fois, 3 à 8 seeds, écarts appariés avec IC de Student, règles de décision fixées avant les résultats.
+- **Des contrôles contre le masquage de gradient** sur 94 évaluations (PGD ≥ APGD, budgets extrêmes, FGSM),
+  et la détection d'un bug bf16 qui bloquait les gradients de TRADES, avec test de non-régression.
+- **Une attaque multi-normes fusionnée** (un seul PGD, pas et projection propres à chaque image), testée
+  contre l'ancienne implémentation en deux sous-batchs.
+
+**Rapport** : [report.pdf](report.pdf) · **Slides** : [slides.pdf](slides.pdf)
+
+## Contexte et auteurs
+Projet du cours *DataLab* du M2 IASD (Université Paris Dauphine-PSL), groupe 6, avec Matéo Deschildre et
+Léon Hogenmuller. **Damien Roy** : contributeur principal (méthode, code, expériences, rapport).
+
+## Résumé détaillé
 
 **Question étudiée.** Le score de la plateforme additionne deux précisions robustes sous APGD-CE :
 S = acc∞ (ε∞ = 0,03) + acc₂ (ε₂ = 0,5). L'entraînement adversarial classique n'attaque qu'en L∞, et attaquer chaque
@@ -91,12 +128,12 @@ sous AutoAttack complet**. **Score officiel de la plateforme : 117,41** (propre 
   94 évaluations de B, PGD-20 ≥ APGD dans les deux normes, précision ≤ 5 % sous PGD-50 à ε∞ = 0,3, ‖δ‖ ≤ ε et pixels
   dans [0, 1] ; sur 52 d'entre elles ([results/checks/](results/checks/)), aussi FGSM ≥ PGD-20 et précision ≤ 0,5 % à
   ε₂ = 5. Un bug bf16 qui bloquait tout gradient vers les convolutions dans nos premiers runs TRADES (précision propre
-  bloquée vers 44 %) a été corrigé (2d4ec33, test de non-régression [tests/test_trades_amp.py](tests/test_trades_amp.py))
+  bloquée vers 44 %) a été corrigé (test de non-régression [tests/test_trades_amp.py](tests/test_trades_amp.py))
   et tous les runs refaits.
 - **Coût** : secondes par epoch d'entraînement sur la même A100, moyenne des epochs 2 et 3, dans un seul job
   ([scripts/batches/bench_cost.txt](scripts/batches/bench_cost.txt), job 148839) : `linf` 18,0 s, `rand` 25 % 17,9 s,
   `rho` 25 % 19,8 s, `both` 30,5 s. Les runs de l'étape 2 ont été entraînés avec une première version qui attaquait les
-  deux sous-batchs l'un après l'autre (25 à 27 s par epoch pour `rho`/`rand`) ; l'attaque fusionnée (2fd8adc) fait le
+  deux sous-batchs l'un après l'autre (25 à 27 s par epoch pour `rho`/`rand`) ; l'attaque fusionnée fait le
   même calcul image par image ([tests/test_trades_mixed.py](tests/test_trades_mixed.py)), seules les durées changent.
 
 ## 3. Résultats
@@ -358,4 +395,8 @@ for c in trades_b9 trades_b9_rand25 trades_b9_rand50 trades_b9_both; do
 | [scripts/collect_step5.py](scripts/collect_step5.py), [collect_step8.py](scripts/collect_step8.py), [collect_step9.py](scripts/collect_step9.py) | compilation des étapes 5, 8 et 9 dans `results/` et application des règles |
 | [scripts/final_eval.sh](scripts/final_eval.sh), [scripts/review_checks.sh](scripts/review_checks.sh) | test officiel, AutoAttack, contrôles de la relecture |
 | [results/](results/), [results/figures/](results/figures/) | résultats agrégés ; [results/final/](results/final/) : test et AutoAttack ; [results/checks/](results/checks/) : FGSM et budgets extrêmes |
+| [tests/](tests/) | tests pytest sur CPU, sans données : contrat du correcteur, bug bf16, attaque fusionnée, PGD/FGSM, ρ, checkpoint soumis |
 | [report/](report/), [slides/](slides/) | rapport et présentation (rendus : [report.pdf](report.pdf) et [slides.pdf](slides.pdf) à la racine) ; les `make_figures.py` relisent les chiffres dans `results/` |
+
+## Licence
+MIT, voir [LICENSE](LICENSE).
