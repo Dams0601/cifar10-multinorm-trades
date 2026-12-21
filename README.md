@@ -5,6 +5,8 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+> **In English.** How should one train a CIFAR-10 classifier to be robust to **both** L∞ and L2 attacks at the cost of **a single attack per image**? Within TRADES, we compare a first-order criterion ρ = ‖g‖₁/‖g‖₂ that picks the norm per image, a worst-norm oracle and plain random assignment, with 3 to 8 seeds, paired 95 % confidence intervals and a test set used once. **Main finding: what matters is having an L2 term at all, not choosing which images get it.** Sending 25–50 % of random images to L2 adds +4.2 to +5.0 points for the cost of one attack, and ρ stays on the frontier traced by random assignment. An expectation argument explains why: every one-attack variant is TRADES with two weighted KL terms. Submitted checkpoint (PreActResNet-18): clean 81.7 %, L∞ 50.4 %, L2 67.0 % on the official test set (113.1 under full AutoAttack). Gradient-masking checks on 94 evaluations; a bf16 bug that silently blocked TRADES gradients was found and covered by a regression test.
+
 Entraîner un PreActResNet-18 robuste **à la fois** en L∞ et en L2, avec le coût d'**une seule attaque par
 image**. Le projet compare, dans TRADES, un critère du premier ordre ρ = ‖g‖₁/‖g‖₂ qui choisit la norme image
 par image, un oracle « pire norme », et un simple tirage au hasard, avec un protocole à plusieurs seeds et IC 95 %.
