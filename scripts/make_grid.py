@@ -60,7 +60,7 @@ def main():
     walltime = f"{int(hours):02d}:{int(hours % 1 * 60):02d}:00"
 
     header = [
-        f"# Étape 7 : grille des poids de both, perte CE + β∞·KL(x'∞) + β₂·KL(x'₂). Mesure sur la validation 1000-4999.",
+        "# Étape 7 : grille des poids de both, perte CE + β∞·KL(x'∞) + β₂·KL(x'₂). Mesure sur la validation 1000-4999.",
         f"# Grille β∞ ∈ {a.binf} × β₂ ∈ {a.bl2} + {a.extra} ; déjà entraînés (non relancés) : {sorted(skipped)}.",
         "# Un seul facteur change par rapport à la référence (4,5 ; 4,5) : les poids des deux termes KL.",
         "# Règle fixée AVANT les résultats (scripts/collect_grid.py) : meilleur score moyen val 1000-4999 sur les seeds",

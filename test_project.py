@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 
-import os, os.path, sys
+import os
+import os.path
+import sys
 import argparse
-import importlib 
+import importlib
 import importlib.abc
-import torch, torchvision
+import torch
+import torchvision
 import torchvision.transforms as transforms
 
 
@@ -17,7 +20,7 @@ def load_project(project_dir):
         print("Found valid project in '{}'.".format(project_dir))
     else:
         print("Fatal: '{}' is not a valid project directory.".format(project_dir))
-        raise FileNotFoundError 
+        raise FileNotFoundError
 
     sys.path = [project_dir] + sys.path
     spec = importlib.util.spec_from_file_location("model", module_filename)

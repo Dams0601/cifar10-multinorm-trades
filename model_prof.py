@@ -1,4 +1,4 @@
-#!/usr/bin/env python3 
+#!/usr/bin/env python3
 import os
 import argparse
 import torch
@@ -15,8 +15,8 @@ import torchvision.transforms as transforms
 use_cuda = torch.cuda.is_available()
 device = torch.device("cuda" if use_cuda else "cpu")
 
-valid_size = 1024 
-batch_size = 32 
+valid_size = 1024
+batch_size = 32
 
 '''Basic neural network architecture (from pytorch doc).'''
 class Net(nn.Module):
@@ -32,7 +32,7 @@ class Net(nn.Module):
         self.fc1 = nn.Linear(16 * 5 * 5, 120)
         self.fc2 = nn.Linear(120, 84)
         self.fc3 = nn.Linear(84, 10)
-        
+
     def forward(self, x):
         x = self.pool(F.relu(self.conv1(x)))
         x = self.pool(F.relu(self.conv2(x)))
@@ -51,17 +51,17 @@ class Net(nn.Module):
     def load(self, model_file):
         self.load_state_dict(torch.load(model_file, map_location="cpu", weights_only=True))
 
-        
+
     def load_for_testing(self, project_dir='./'):
         '''This function will be called automatically before testing your
            project, and will load the model weights from the file
            specify in Net.model_file.
-           
+
            You must not change the prototype of this function. You may
            add extra code in its body if you feel it is necessary, but
            beware that paths of files used in this function should be
            refered relative to the root of your project directory.
-        '''        
+        '''
         self.load(os.path.join(project_dir, Net.model_file))
 
 
@@ -139,7 +139,7 @@ def get_validation_loader(dataset, valid_size=1024, batch_size=32):
 
 def main():
 
-    #### Parse command line arguments 
+    #### Parse command line arguments
     parser = argparse.ArgumentParser()
     parser.add_argument("--model-file", default=Net.model_file,
                         help="Name of the file used to load or to sore the model weights."\
@@ -176,7 +176,7 @@ def main():
         print("Training model")
         print(args.model_file)
 
-        train_transform = transforms.Compose([transforms.ToTensor()]) 
+        train_transform = transforms.Compose([transforms.ToTensor()])
         cifar = torchvision.datasets.CIFAR10(args.data_dir, download=args.download, transform=train_transform)
         train_loader = get_train_loader(cifar, args.valid_size, batch_size=args.batch_size)
         train_model(net, train_loader, args.model_file, args.num_epochs)

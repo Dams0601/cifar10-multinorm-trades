@@ -1,0 +1,11 @@
+# Versions exactes testées (Python 3.12). PyTorch CPU (tests) :
+#   pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# Pour évaluer ou entraîner sur GPU, installer plutôt la version CUDA de torch/torchvision.
+torch==2.16.0
+torchvision==0.29.2
+numpy==2.5.5
+pillow==13.0.0
+tqdm==4.70.2
+pytest==9.2.0
+ruff==0.17.8
+autoattack @ git+https://github.com/fra31/auto-attack@a39220048b3c9f2cca9a4d3a54604793c68eca7e

@@ -1,9 +1,12 @@
 """Controlled CPU regression tests, no dataset download or model training."""
-import importlib.util,sys,tempfile,unittest
+import importlib.util
+import sys
+import tempfile
+import unittest
 from pathlib import Path
 import torch
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-import model
+import model  # noqa: E402
 spec=importlib.util.spec_from_file_location('local_test_project',ROOT/'test_project.py');local_test=importlib.util.module_from_spec(spec);spec.loader.exec_module(local_test)
 class ContractTests(unittest.TestCase):
  def test_shape_and_gradients(self):

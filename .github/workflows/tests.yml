@@ -17,4 +17,5 @@ jobs:
       # PyTorch CPU : bien plus léger que la version CUDA, suffisant pour les tests
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt pytest
+      - run: pip install ruff && ruff check .
       - run: python -m pytest -q tests

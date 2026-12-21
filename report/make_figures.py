@@ -123,7 +123,7 @@ def fig_beta():
     a.axhspan(mu - sd, mu + sd, color=REF, alpha=.18, lw=0)
     a.axhline(mu, color=REF, ls="--", lw=1)
     a.text(1, mu + sd + .25, "PGD-AT (same cost)", color=MUTED, fontsize=7, va="bottom", ha="left")
-    a.set(xlabel=r"$\beta$", ylabel="score (L$_\infty$ + L$_2$, /200)", xticks=betas, xticklabels=[f"{x:g}" for x in betas])
+    a.set(xlabel=r"$\beta$", ylabel=r"score (L$_\infty$ + L$_2$, /200)", xticks=betas, xticklabels=[f"{x:g}" for x in betas])
     a.set_title(r"(a) APGD score of TRADES-L$_\infty$", loc="left")
     for m, c, name in [("clean", CLEAN, "clean"), ("linf", LINF, r"L$_\infty$ (0.03)"), ("l2", L2, r"L$_2$ (0.5)")]:
         mu = errbar(b, betas, d, m, c)
