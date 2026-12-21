@@ -1,0 +1,4 @@
+# Étape 8c (seed 2) : both (6,75 ; 2,25) : même objectif moyen que rand 25 %, sans tirage (P1). Extrait de step8_seed2.txt (même ligne, inchangée).
+# Validation 1000-4999 seulement ; descriptif, aucune sélection, test non utilisé, checkpoint soumis inchangé.
+# Un run par job pour profiter du backfill → sbatch --time=00:45:00
+--name trades_both_i6p75_l2p25_s2 --variant both --beta 9 --beta-inf 6.75 --beta-l2 2.25 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2

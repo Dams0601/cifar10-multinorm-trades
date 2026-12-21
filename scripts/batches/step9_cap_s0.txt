@@ -1,0 +1,8 @@
+# Étape 9a (seed 0) : test du mécanisme du gain L2 À L'ENTRAÎNEMENT (relecture du 28/11). Validation 1000-4999 seulement.
+# rand 25 % dont l'attaque L2 interne est en plus restreinte à ‖δ‖∞ ≤ 8/255 : les exemples L2 restent dans la boule L∞
+# où linf s'entraîne déjà, aucun pixel ne bouge de plus de 8/255. Un seul facteur change contre trades_b9_rand25 (étape 2).
+# Règle fixée AVANT les résultats : on rapporte le gain sur linf (3 seeds, IC appariés) et la part conservée du gain de
+# rand 25 % (+4,2) ; une forte baisse soutient « pixels au-delà de 8/255 nécessaires », un gain intact la réfute.
+# Le plafond affaiblit aussi l'attaque d'entraînement : on écrira « supports », pas « establishes ». Aucune sélection,
+# test non utilisé, checkpoint soumis inchangé. Un run par job (~22 min sur A100) → sbatch --time=00:35:00
+--name trades_b9_rand25_cap8_s0 --variant rand --p 0.25 --l2-box 8 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0

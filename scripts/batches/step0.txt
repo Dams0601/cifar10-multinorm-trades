@@ -1,0 +1,5 @@
+# Étape 0 (seed 0) : durée 60 epochs (contre pgd_pw100) et EMA ; mesure des best existants sur val[1000:5000]
+@eval runs/relu_k5/best
+@eval runs/pgd_pw100/best
+--name pgd_pw60_s0 --method pgd --norm linf --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0
+--name pgd_pw60_ema_s0 --method pgd --norm linf --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --ema 0.999 --seed 0

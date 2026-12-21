@@ -1,0 +1,11 @@
+# Étape 7 : grille des poids de both, perte CE + β∞·KL(x'∞) + β₂·KL(x'₂). Mesure sur la validation 1000-4999.
+# Grille β∞ ∈ [4.5, 6, 7.5] × β₂ ∈ [4.5, 6, 7.5] + ['9:9'] ; déjà entraînés (non relancés) : [(4.5, 4.5), (6, 6)].
+# Un seul facteur change par rapport à la référence (4,5 ; 4,5) : les poids des deux termes KL.
+# Règle fixée AVANT les résultats (scripts/collect_grid.py) : meilleur score moyen val 1000-4999 sur les seeds
+# [0, 1, 2], parmi toutes les configurations both ; si l'écart avec la référence est < 0,5 point, on garde la
+# référence (checkpoint soumis inchangé). Sinon : test évalué UNE fois sur les 3 seeds de la configuration
+# retenue (final_eval.sh test_cfg), et on soumet sa seed de meilleur score de validation.
+# 3 runs × ~33 min sur A100 → sbatch --time=02:23:00
+--name trades_both_i4p5_l6_s0 --variant both --beta 10.5 --beta-inf 4.5 --beta-l2 6 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0
+--name trades_both_i4p5_l7p5_s0 --variant both --beta 12 --beta-inf 4.5 --beta-l2 7.5 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0
+--name trades_both_i6_l4p5_s0 --variant both --beta 10.5 --beta-inf 6 --beta-l2 4.5 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0

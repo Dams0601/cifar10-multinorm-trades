@@ -1,0 +1,6 @@
+# Étape 4 (relecture, point M2) : TRADES L∞ à β = 4,5 (= le poids L∞ de both, β/2 avec β = 9), 60 epochs piecewise, K = 5, Juliet A100, commit 249e4f4
+# APGD-CE (100 it., 1 restart) sur val[1000:5000] du checkpoint best/ (choisi par PGD-10 sur val[0:1000]) ; précisions en % ; mêmes colonnes que step1_beta.csv
+run,method,beta,seed,clean,linf,l2,score,best_epoch,time_s_per_epoch
+trades_b4p5_s0,trades,4.5,0,83.30,52.38,60.82,113.20,54,17.7
+trades_b4p5_s1,trades,4.5,1,83.73,52.08,60.98,113.05,47,17.5
+trades_b4p5_s2,trades,4.5,2,84.30,52.50,60.90,113.40,54,17.6

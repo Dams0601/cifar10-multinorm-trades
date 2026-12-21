@@ -1,0 +1,4 @@
+# Relecture du rapport, point M2 (seed 0) : TRADES L∞ à β = 4,5 = le poids L∞ de both (β/2 avec β = 9).
+# Teste si la perte L∞ de both vient de ce poids réduit. Mesure sur la validation 1000-4999 seulement (jamais le test).
+# ~25 min sur A100 → sbatch --time=01:00:00
+--name trades_b4p5_s0 --method trades --variant linf --beta 4.5 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0

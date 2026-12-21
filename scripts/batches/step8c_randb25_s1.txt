@@ -1,0 +1,4 @@
+# Étape 8c (seed 1) : rand_batch 25 % : norme tirée par batch, comme E-AT / SAT (P6). Extrait de step8_seed1.txt (même ligne, inchangée).
+# Validation 1000-4999 seulement ; descriptif, aucune sélection, test non utilisé, checkpoint soumis inchangé.
+# Un run par job pour profiter du backfill → sbatch --time=00:35:00
+--name trades_b9_randb25_s1 --variant rand_batch --p 0.25 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1

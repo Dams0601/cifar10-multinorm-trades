@@ -1,0 +1,6 @@
+# Étape 9b (seed 7) : max (β = 9), même ligne que l'étape 5 hormis la seed. Validation 1000-4999 seulement.
+# But : trancher max − rand 7 % (choix « oracle » des images à part égale), +1,1 [−1,0 ; 3,3] sur les seeds 0-2.
+# Règle fixée AVANT les résultats : seeds 0 à 7 (8 seeds) de max et de rand 7 %, toutes rapportées ; l'effet est
+# tranché si l'IC apparié à 95 % (t = 2,365) exclut 0. Seeds 3-7 ajoutées APRÈS avoir vu les seeds 0-2 (dit dans le
+# rapport). Aucune sélection, test non utilisé, checkpoint soumis inchangé. ~35 min sur A100 → sbatch --time=00:50:00
+--name trades_b9_max_s7 --variant max --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 7

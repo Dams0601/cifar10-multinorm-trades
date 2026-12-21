@@ -1,0 +1,24 @@
+# Étape 2 : TRADES multi-normes à β* = 9, 60 epochs piecewise, K = 5, Juliet A100, commit 2d4ec33
+# APGD-CE (100 it., 1 restart) sur val[1000:5000] du checkpoint best/ (choisi par PGD-10 sur val[0:1000]) ; précisions en % ; p = part des images attaquées en L2
+run,variant,p,seed,clean,linf,l2,score,best_epoch,time_s_per_epoch
+trades_b9_both_s0,both,,0,83.78,50.95,67.62,118.58,60,30.4
+trades_b9_both_s1,both,,1,83.23,51.78,68.08,119.85,46,29.9
+trades_b9_both_s2,both,,2,83.25,51.38,68.25,119.62,56,30.7
+trades_b9_l2_s0,l2,1,0,84.95,40.62,69.12,109.75,36,18.0
+trades_b9_l2_s1,l2,1,1,86.12,40.38,70.23,110.6,47,17.6
+trades_b9_l2_s2,l2,1,2,84.8,41.15,68.58,109.72,32,18.0
+trades_b9_rand25_s0,rand,0.25,0,81.8,52.62,64.78,117.4,54,25.3
+trades_b9_rand25_s1,rand,0.25,1,82.0,52.4,65.45,117.85,46,25.0
+trades_b9_rand25_s2,rand,0.25,2,81.97,53.05,65.45,118.5,48,24.9
+trades_b9_rand50_s0,rand,0.5,0,82.62,51.02,67.62,118.65,58,26.1
+trades_b9_rand50_s1,rand,0.5,1,82.67,51.3,66.92,118.23,52,25.1
+trades_b9_rand50_s2,rand,0.5,2,82.15,51.5,67.45,118.95,46,25.2
+trades_b9_rho25_s0,rho,0.25,0,81.95,52.0,66.35,118.35,60,27.3
+trades_b9_rho25_s1,rho,0.25,1,81.73,52.1,66.5,118.6,59,26.9
+trades_b9_rho25_s2,rho,0.25,2,81.7,52.65,65.85,118.5,48,26.9
+trades_b9_rho50_s0,rho,0.5,0,83.1,50.78,69.0,119.78,55,27.5
+trades_b9_rho50_s1,rho,0.5,1,82.45,50.42,68.47,118.9,46,26.7
+trades_b9_rho50_s2,rho,0.5,2,82.97,49.78,67.97,117.75,59,27.4
+trades_b9_s0,linf,0,0,80.7,53.2,60.38,113.58,53,17.3
+trades_b9_s1,linf,0,1,80.88,54.17,60.32,114.5,57,17.4
+trades_b9_s2,linf,0,2,81.08,53.0,60.02,113.02,59,17.4

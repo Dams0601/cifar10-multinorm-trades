@@ -1,0 +1,20 @@
+data/
+runs/
+logs/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*~
+.DS_Store
+# fichiers intermédiaires LaTeX (rapport, slides, présentation)
+*.aux
+*.fls
+*.fdb_latexmk
+*.out
+*.nav
+*.snm
+*.toc
+*.synctex.gz
+report/*.log
+slides/*.log

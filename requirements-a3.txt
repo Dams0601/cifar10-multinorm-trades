@@ -1,0 +1,5 @@
+# Dépendances de src/ (évaluation), à installer EN PLUS de torch/torchvision :
+#   portable / Colab : requirements.txt   |   Juliet : requirements-mesonet.txt   |   RTX 5060 : index cu128
+# model.py n'en dépend pas : le correcteur n'a besoin que de torch.
+# AutoAttack figé au commit testé, pour que toute l'équipe utilise exactement la même attaque.
+autoattack @ git+https://github.com/fra31/auto-attack@a39220048b3c9f2cca9a4d3a54604793c68eca7e

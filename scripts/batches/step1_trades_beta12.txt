@@ -1,0 +1,5 @@
+# Étape 1, extension de la plage de β (règle adaptative : β = 9 au bord de la plage sur la seed 0)
+# TRADES L∞, β = 12, 3 seeds dans un seul job : ~20 min par run sur A100 → --time=01:45:00
+--name trades_b12_s0 --method trades --variant linf --beta 12 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0
+--name trades_b12_s1 --method trades --variant linf --beta 12 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b12_s2 --method trades --variant linf --beta 12 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2

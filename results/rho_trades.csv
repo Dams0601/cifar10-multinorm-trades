@@ -1,0 +1,18 @@
+# src/analyse_rho_trades.py, validation images 0-4999, 10-step attacks, threshold eps2/epsinf = 15.94; n_l2_worst = positives of the AUC
+ckpt,rho,truth,n,n_l2_worst,frac_below_thr,rho_med,auc,time_s
+runs/relu_k5/epochs/ep15,clean,ce,5000,104,0.014,25.07,0.9606,14.2
+runs/relu_k5/epochs/ep15,randpt,ce,5000,104,0.0136,25.12,0.9617,14.2
+runs/relu_k5/epochs/ep15,clean,kl,5000,390,0.014,25.07,0.7735,14.2
+runs/relu_k5/epochs/ep15,randpt,kl,5000,390,0.0136,25.12,0.7723,14.2
+runs/trades_b9_s1/best,clean,ce,5000,256,0.0338,23.21,0.9173,12.7
+runs/trades_b9_s1/best,randpt,ce,5000,256,0.0322,23.08,0.9425,12.7
+runs/trades_b9_s1/best,clean,kl,5000,773,0.0338,23.21,0.708,12.7
+runs/trades_b9_s1/best,randpt,kl,5000,773,0.0322,23.08,0.7234,12.7
+runs/trades_b9_rho25_s1/best,clean,ce,5000,0,0.0002,31.52,nan,12.9
+runs/trades_b9_rho25_s1/best,randpt,ce,5000,0,0.0002,31.5,nan,12.9
+runs/trades_b9_rho25_s1/best,clean,kl,5000,130,0.0002,31.52,0.777,12.9
+runs/trades_b9_rho25_s1/best,randpt,kl,5000,130,0.0002,31.5,0.7845,12.9
+runs/trades_b9_both_s1/best,clean,ce,5000,2,0.0004,32.86,0.9997,13.0
+runs/trades_b9_both_s1/best,randpt,ce,5000,2,0.0004,32.91,0.9997,13.0
+runs/trades_b9_both_s1/best,clean,kl,5000,120,0.0004,32.86,0.7836,13.0
+runs/trades_b9_both_s1/best,randpt,kl,5000,120,0.0004,32.91,0.785,13.0

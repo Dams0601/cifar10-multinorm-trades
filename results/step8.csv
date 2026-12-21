@@ -1,0 +1,14 @@
+# Étape 8 (relecture) : rand 75 % (8b), both (6,75 ; 2,25), rand 35 %, rand par batch 25 % (8c) ; β = 9, 60 epochs piecewise, K = 5, APGD-CE sur val[1000:5000] du checkpoint best/ ; précisions en %
+run,variant,p,beta_inf,beta_l2,seed,clean,linf,l2,score,best_epoch,time_s_per_epoch,frac_l2
+trades_b9_rand75_s0,rand,0.75,,,0,84.15,48.6,68.525,117.13,52,21.0,0.75
+trades_b9_rand75_s1,rand,0.75,,,1,83.825,48.75,69.075,117.83,46,17.8,0.75
+trades_b9_rand75_s2,rand,0.75,,,2,84.725,48.475,68.875,117.35,53,22.6,0.75
+trades_b9_rand35_s0,rand,0.35,,,0,82.1,52.375,66.0,118.38,53,18.8,0.352
+trades_b9_rand35_s1,rand,0.35,,,1,82.4,51.9,67.075,118.98,56,17.9,0.352
+trades_b9_rand35_s2,rand,0.35,,,2,81.825,52.525,66.075,118.6,48,17.8,0.352
+trades_b9_randb25_s0,rand_batch,0.25,,,0,81.175,52.65,65.125,117.78,59,17.6,0.243
+trades_b9_randb25_s1,rand_batch,0.25,,,1,81.975,52.85,66.35,119.2,48,17.9,0.25
+trades_b9_randb25_s2,rand_batch,0.25,,,2,81.275,52.15,64.875,117.03,50,17.7,0.25
+trades_both_i6p75_l2p25_s0,both,0.25,6.75,2.25,0,82.0,52.675,65.725,118.4,54,30.6,0.5
+trades_both_i6p75_l2p25_s1,both,0.25,6.75,2.25,1,81.55,53.025,65.575,118.6,57,30.2,0.5
+trades_both_i6p75_l2p25_s2,both,0.25,6.75,2.25,2,82.2,52.65,65.2,117.85,48,31.1,0.5

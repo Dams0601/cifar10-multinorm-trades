@@ -1,0 +1,7 @@
+# Étape 2 (seed 1), β* = 9 : environ 7 unités de TRADES, soit ~2 h 45 sur A100 → sbatch --time=04:00:00
+--name trades_b9_rho25_s1 --variant rho --p 0.25 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b9_rand25_s1 --variant rand --p 0.25 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b9_rho50_s1 --variant rho --p 0.50 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b9_rand50_s1 --variant rand --p 0.50 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b9_both_s1 --variant both --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b9_l2_s1 --variant l2 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1

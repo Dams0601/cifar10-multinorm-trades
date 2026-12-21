@@ -1,0 +1,13 @@
+# Étape 3 : 100 epochs au lieu de 60 (baisses du learning rate aux epochs 50 et 75), β = 9, K = 5, Juliet A100, commit 6985b28
+# APGD-CE (100 it., 1 restart) sur val[1000:5000] du checkpoint best/ (choisi par PGD-10 sur val[0:1000]) ; précisions en %
+# score_60ep = même configuration et même seed à 60 epochs (étapes 1-2) ; val_best/val_last = PGD-10 sur val[0:1000] au meilleur et au dernier epoch
+run,variant,p,seed,clean,linf,l2,score,score_60ep,best_epoch,val_best,val_last,time_s_per_epoch
+trades_b9_pw100_s0,linf,0,0,81.75,53.73,61.2,114.92,113.58,77,119.1,116.2,17.8
+trades_b9_pw100_s1,linf,0,1,82.55,53.7,60.8,114.5,114.5,81,118.2,115.7,17.6
+trades_b9_pw100_s2,linf,0,2,82.25,53.4,59.6,113.0,113.02,88,118.2,115.6,17.6
+trades_b9_rand25_pw100_s0,rand,0.25,0,82.93,53.25,65.83,119.08,117.4,76,122.2,120.9,18.0
+trades_b9_rand25_pw100_s1,rand,0.25,1,82.25,53.42,66.12,119.55,117.85,79,122.8,120.9,17.6
+trades_b9_rand25_pw100_s2,rand,0.25,2,82.38,51.95,65.9,117.85,118.5,98,120.4,119.9,17.6
+trades_b9_both_pw100_s0,both,,0,83.97,51.25,68.15,119.4,118.58,78,124.5,119.9,30.6
+trades_b9_both_pw100_s1,both,,1,84.2,51.3,68.23,119.53,119.85,77,122.2,119.5,30.3
+trades_b9_both_pw100_s2,both,,2,83.95,50.22,67.9,118.12,119.62,76,123.6,120.2,30.2

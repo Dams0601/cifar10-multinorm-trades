@@ -1,0 +1,4 @@
+# Étape 9b (seed 5) : rand 7 % (β = 9), même ligne que l'étape 5b hormis la seed. Validation 1000-4999 seulement.
+# Contrôle de max à part égale (voir step9_max_s5.txt pour la règle fixée avant les résultats).
+# ~22 min sur A100 → sbatch --time=00:35:00
+--name trades_b9_rand7_s5 --variant rand --p 0.07 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 5

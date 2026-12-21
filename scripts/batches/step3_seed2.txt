@@ -1,0 +1,6 @@
+# Étape 3 (seed 2) : 100 epochs au lieu de 60 (baisses du learning rate aux epochs 50 et 75), seul facteur changé par
+# rapport aux étapes 1-2. But : gain réel de 100 epochs, les écarts T5 (both contre linf) et T7 (rand25 au coût de linf)
+# tiennent-ils, et le checkpoint final. Environ 2 h sur A100 → sbatch --time=03:00:00
+--name trades_b9_pw100_s2 --variant linf --method trades --beta 9 --steps 5 --epochs 100 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_b9_rand25_pw100_s2 --variant rand --p 0.25 --method trades --beta 9 --steps 5 --epochs 100 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_b9_both_pw100_s2 --variant both --method trades --beta 9 --steps 5 --epochs 100 --schedule piecewise --lr-max 0.1 --seed 2

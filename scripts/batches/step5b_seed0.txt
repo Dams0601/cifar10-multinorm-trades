@@ -1,0 +1,7 @@
+# Étape 5b (seed 0) : contrôle de max à dose égale. Mesure sur la validation 1000-4999 seulement.
+# max (β = 9) envoie en moyenne 7,4 % des images en L2 (results/step5_grid.csv) ; contre rand 25 %, il change deux
+# facteurs à la fois (critère et dose). Ici, seule la dose de rand change : p = 0,07, soit 9 images sur 128 (7,0 %),
+# un peu MOINS que max (≈ 9,5) : si rand 7 % ≥ max, choisir par la KL n'aide pas, malgré la dose un peu plus forte de max.
+# Pas de sélection : contrôle d'analyse, le test n'est pas utilisé.
+# 1 run × ~33 min sur A100 → sbatch --time=01:00:00
+--name trades_b9_rand7_s0 --variant rand --p 0.07 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0

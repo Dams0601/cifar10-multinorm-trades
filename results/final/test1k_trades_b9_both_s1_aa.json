@@ -1,0 +1,58 @@
+{
+ "project_dir": "/home/damieroy/masteriasd-datalab-project-a3-group-6/runs/trades_b9_both_s1/best",
+ "split": "test",
+ "offset": 0,
+ "config": {
+  "arch": "preact18",
+  "width": 64
+ },
+ "n": 1000,
+ "stochastic": false,
+ "eot": 1,
+ "draws": 1,
+ "clean": 0.815,
+ "apgd_Linf": 0.504,
+ "time_apgd_Linf_s": 5.3,
+ "check_Linf": {
+  "max_norm": 0.030000001192092896,
+  "budget_ok": true,
+  "range_ok": true
+ },
+ "pgd20_Linf": 0.519,
+ "fgsm_Linf": 0.566,
+ "ok_fgsm_ge_pgd20_Linf": true,
+ "ok_pgd20_ge_apgd_Linf": true,
+ "apgd_L2": 0.674,
+ "time_apgd_L2_s": 5.3,
+ "check_L2": {
+  "max_norm": 0.5000001788139343,
+  "budget_ok": true,
+  "range_ok": true
+ },
+ "pgd20_L2": 0.679,
+ "fgsm_L2": 0.689,
+ "ok_fgsm_ge_pgd20_L2": true,
+ "ok_pgd20_ge_apgd_L2": true,
+ "score": 117.8,
+ "acc_linf_eps0.3": 0.0,
+ "ok_eps0.3_near_0": true,
+ "acc_l2_eps5": 0.0,
+ "ok_l2_eps5_near_0": true,
+ "aa_Linf": 0.472,
+ "time_aa_Linf_s": 149.3,
+ "check_aa_Linf": {
+  "max_norm": 0.030000001192092896,
+  "budget_ok": true,
+  "range_ok": true
+ },
+ "apgd_minus_aa_Linf": 3.2,
+ "aa_L2": 0.652,
+ "time_aa_L2_s": 227.5,
+ "check_aa_L2": {
+  "max_norm": 0.5000001788139343,
+  "budget_ok": true,
+  "range_ok": true
+ },
+ "apgd_minus_aa_L2": 2.2,
+ "score_aa": 112.4
+}

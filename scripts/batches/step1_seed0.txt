@@ -1,0 +1,5 @@
+# Étape 1 (seed 0) : PGD-AT contre TRADES L∞, β ∈ {1, 3, 6} ; 60 epochs piecewise, K = 5
+# (pgd_pw60_s0 est dans step0.txt)
+--name trades_b1_s0 --method trades --variant linf --beta 1 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0
+--name trades_b3_s0 --method trades --variant linf --beta 3 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0
+--name trades_b6_s0 --method trades --variant linf --beta 6 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0

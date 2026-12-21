@@ -1,0 +1,9 @@
+# Étape 6 (27/11) : solidité de la comparaison décisive max contre both. Mesure sur la validation 1000-4999.
+# (a) seeds 3 et 4 pour max et both (β = 9), mêmes réglages que les seeds 0-2 (étapes 2 et 5) ;
+# (b) max à β = 6, seeds 0-2, apparié à both (3 ; 3) déjà entraîné à l'étape 5 (même poids total β = 6).
+# Règle fixée AVANT les résultats : les 5 seeds de max et de both sont toutes rapportées, quel que soit le résultat ;
+# aucune sélection ; le checkpoint soumis (trades_b9_both_s1) ne change pas. Seeds 3-4 : test évalué une seule fois
+# (scripts/final_eval.sh test_step6). β = 6 : validation seulement, comme la grille de both.
+# Seed 3 : both puis max à β = 9 (~31 + 30 min sur A100) → sbatch --time=01:45:00
+--name trades_b9_both_s3 --variant both --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 3
+--name trades_b9_max_s3 --variant max --beta 9 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 3

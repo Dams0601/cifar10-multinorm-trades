@@ -1,0 +1,16 @@
+using standard version including apgd-ce, apgd-t, fab-t, square.
+initial accuracy: 80.30%
+apgd-ce - 1/2 - 136 out of 500 successfully perturbed
+apgd-ce - 2/2 - 68 out of 303 successfully perturbed
+robust accuracy after APGD-CE: 59.90% (total time 4.6 s)
+apgd-t - 1/2 - 23 out of 500 successfully perturbed
+apgd-t - 2/2 - 1 out of 99 successfully perturbed
+robust accuracy after APGD-T: 57.50% (total time 36.9 s)
+fab-t - 1/2 - 0 out of 500 successfully perturbed
+fab-t - 2/2 - 0 out of 75 successfully perturbed
+robust accuracy after FAB-T: 57.50% (total time 105.7 s)
+square - 1/2 - 0 out of 500 successfully perturbed
+square - 2/2 - 0 out of 75 successfully perturbed
+robust accuracy after SQUARE: 57.50% (total time 206.9 s)
+max L2 perturbation: 0.50000, nan in tensor: 0, max: 1.00000, min: 0.00000
+robust accuracy: 57.50%

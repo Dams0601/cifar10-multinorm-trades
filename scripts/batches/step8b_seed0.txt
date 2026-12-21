@@ -1,0 +1,5 @@
+# Étape 8b (seed 0) : rand 75 % seul, extrait de step8_seed0.txt (même ligne, inchangée). Validation 1000-4999 seulement.
+# But : mesurer le segment 50-100 % de la courbe score / part de L2 (rand 0, 7, 25, 50 %, puis l2 = 100 % à 110,0) :
+# l'optimum est-il à l'équilibre ? Descriptif, aucune sélection, test non utilisé, checkpoint soumis inchangé.
+# Un run par job (~22 min sur A100) pour profiter du backfill → sbatch --time=00:35:00
+--name trades_b9_rand75_s0 --variant rand --p 0.75 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 0

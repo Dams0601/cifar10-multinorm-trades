@@ -1,0 +1,14 @@
+# Étape 5 (seed 2) : grille des poids de both et critère idéal max. Mesure sur la validation 1000-4999 seulement.
+# Référence déjà entraînée : both (β∞ ; β₂) = (4,5 ; 4,5), runs trades_b9_both_s*.
+# Un seul réglage change par rapport à cette référence :
+#   poids total, répartition 50/50 : (3 ; 3) = total 6, (6 ; 6) = total 12
+#   répartition, total 9           : (6 ; 3) penche vers L∞, (3 ; 6) penche vers L2
+#   max (β = 9)                    : les deux attaques, on garde par image la norme de plus grande KL (critère idéal)
+# Règle fixée avant les résultats : meilleur score moyen sur val 1000-4999 (3 seeds) ; écart < 0,5 → la plus proche
+# de la référence. Test évalué une seule fois, sur la configuration retenue.
+# ~5 runs × 35-40 min sur A100 → sbatch --time=04:30:00
+--name trades_both_i3_l3_s2 --variant both --beta 6 --beta-inf 3 --beta-l2 3 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_both_i6_l6_s2 --variant both --beta 12 --beta-inf 6 --beta-l2 6 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_both_i6_l3_s2 --variant both --beta 9 --beta-inf 6 --beta-l2 3 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_both_i3_l6_s2 --variant both --beta 9 --beta-inf 3 --beta-l2 6 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_b9_max_s2 --variant max --beta 9 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2

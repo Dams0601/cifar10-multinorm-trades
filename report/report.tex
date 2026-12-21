@@ -1,0 +1,344 @@
+% A3 report (group 6). Compile: cd report && python make_figures.py && latexmk -pdf report.tex && cp report.pdf ../report.pdf (version rendue, à la racine)
+% Numbers: results/step1_beta.csv, step2_norms.csv, step3_100epochs.csv, step4_beta4p5.csv, step5_grid.csv, step8.csv (validation),
+% results/final/*.json (test, AutoAttack; read by make_figures.py into final_numbers.tex). Cost: job 148839 (README).
+% rho analysis: src/analyse_rho.py (PGD-AT, CE) and src/analyse_rho_trades.py -> results/rho_trades.csv (TRADES, KL).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,float}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{multicol}
+
+\graphicspath{{figures/}}
+\titlespacing*{\section}{0pt}{1.0ex plus .4ex}{0.5ex}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parskip}{0.15em}
+\setlength{\intextsep}{5pt plus 2pt}
+\setlength{\textfloatsep}{7pt plus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\newcommand{\tbd}{\textcolor{red}{\textbf{TBD}}}
+\input{final_numbers.tex}
+\newcommand{\linf}{\texttt{linf}}
+\newcommand{\ltwo}{\Ltwo-only}
+\newcommand{\both}{\texttt{both}}
+\newcommand{\rand}{\texttt{rand}}
+\newcommand{\rhov}{\texttt{rho}}
+\newcommand{\Linf}{L$_\infty$}
+\newcommand{\Ltwo}{L$_2$}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\large DataLab --- Assignment 3: \textit{Adversarial robustness}\par}
+  \vspace{1.5cm}
+  {\LARGE\bfseries Training against two threat models at the cost of one:\\[0.3em]
+   multi-norm TRADES on CIFAR-10\par}
+  \vspace{1.5cm}
+  {\large Group 6\par}
+  \vspace{0.6cm}
+  {\large Matéo Deschildre \\ Léon Hogenmuller \\ Damien Roy\par}
+  \vfill
+  {Master IASD --- December 2026\par}
+  {\small Code and results: repository \texttt{masteriasd-datalab-project-a3-group-6}\par}
+\end{titlepage}
+
+\section{Question}
+
+The score sums two robust accuracies, $S = \mathrm{acc}_\infty + \mathrm{acc}_2 \in [0, 200]$, under APGD-CE with
+$\varepsilon_\infty = 0.03$ and $\varepsilon_2 = 0.5$. Standard adversarial training \cite{madry2018} attacks in one
+norm. Tram\`er and Boneh \cite{tramer2019} train against several norms with one attack per norm and image,
+keeping either the worst perturbation per image (``max'') or all of them (``avg''), which almost doubles the cost.
+\textbf{Question: with one attack per image, does it matter \emph{which} images are attacked in \Ltwo, or only \emph{how
+many}?} Our starting idea was a first-order criterion $\rho$ that predicts, image by image, the more dangerous norm; we
+test it against random selection of the same number of images. MSD \cite{maini2020} picks the norm per image at each
+PGD step, for the worst case over the norms; SAT \cite{madaan2021} and E-AT \cite{croce2022} draw it at random per batch
+($L_1$, \Ltwo\ or \Linf; $L_1$ or \Linf), at the cost of one attack; RAMP \cite{jiang2024} targets the union accuracy
+over several norms. We draw \Linf\ or \Ltwo\ per image and compare
+random draws with per-image criteria, within TRADES \cite{zhang2019}. Our contribution is an explanation more than a method: in expectation, each one-attack variant we
+study is TRADES with two weighted KL terms, and for the criteria we tested, having an \Ltwo\ term matters far more than how it is
+weighted or which images receive it.
+
+\textbf{Findings} (3 seeds, validation unless stated; 95\,\% intervals in Tables~\ref{tab:main} and \ref{tab:final}).
+(i) What matters is having an \Ltwo\ term: drawing 25 to 50\,\% of the images in \Ltwo\ at random adds $+4.2$ to $+5.0$
+points over \linf, close to the $+5.7$ of attacking every image in both norms, at the cost of one attack. (ii) Beyond
+that, each remaining choice moves the score by about 1 point at most on average (some intervals remain wide): the share
+within 25--50\,\%, one sampled attack
+instead of two, and ranking the images by $\rho$, which stays on the frontier traced by random draws (on test at $p =
+25\,\%$, an advantage above 1.5 points is excluded). (iii) Choosing the images by their worst norm, an oracle, adds 1.0 point at equal share (8 seeds),
+but it sends too few images to \Ltwo\ and loses 2.0 points to \both\ on test. (iv) The gains hold on the test set and under the
+full AutoAttack.
+
+\section{Method}
+\label{sec:method}
+
+\paragraph{TRADES and its multi-norm variants.} TRADES minimises $\mathrm{CE}(f(x), y) + \beta\,\mathrm{KL}\big(f(x)
+\,\|\,f(x')\big)$ ($\beta = 1/\lambda$ in \cite{zhang2019}), where $x'$ approximately maximises the KL in a ball
+$B_q(x, \varepsilon_q) \cap [0,1]^d$, found by PGD. We only change the ball. \linf\ and \ltwo\ use one norm for the
+whole batch. \both\ attacks every image in both norms and minimises $\mathrm{CE} + \beta_\infty \mathrm{KL}_\infty +
+\beta_2 \mathrm{KL}_2$, with $\beta_\infty = \beta_2 = \beta/2$ unless stated. \rand$(p)$ attacks a random share $p$ of
+the batch (exactly $\mathrm{round}(pn)$ of its $n$ images, redrawn at every batch) in \Ltwo\ and the rest in \Linf; \rhov$(p)$ attacks in \Ltwo\
+the share $p$ with the lowest $\rho$ (below), so \rand$(p)$ is its control. \texttt{max}, the ``max'' of
+\cite{tramer2019}, runs both attacks and keeps, per image, the one with the larger KL; its loss still has one KL term
+per image, so the second attack only chooses the images, and \rand\ 7\,\%, at the share \texttt{max} sends to \Ltwo, is
+its control. All attacks of a batch run as one PGD (step and projection per image).
+
+\paragraph{Every variant weights two KL terms.} In \rand$(p)$, each image is attacked in \Ltwo\ with probability $p$, so
+\begin{equation}
+  \mathbb{E}\big[L_{\mathtt{rand}(p)}\big] = \mathrm{CE} + \beta\big[(1-p)\,\mathrm{KL}_\infty + p\,\mathrm{KL}_2\big],
+\end{equation}
+in expectation, \rand$(p)$ is \both\ with weights $\big((1-p)\beta, p\beta\big)$, estimated with one attack instead of
+two, and \rand\ 50\,\% has exactly the objective of \both. A sweep over $p$ is thus a sweep over the weight of the \Ltwo\
+term; \both\ minus \rand\ 50\,\% measures the cost of a higher-variance gradient estimate, not a different objective; a
+per-image criterion ($\rho$, \texttt{max}) is a data-dependent weighting. As $p$ varies, \rand$(p)$ traces a curve in the
+plane of the two accuracies; we call it the frontier (the line through the mean points, each with its own s.d.), and a
+criterion helps only if it lands above it.
+
+\paragraph{The dual-norm criterion $\rho$.} Let $g = \nabla_x \mathrm{CE}(f(x), y)$ at the clean image $x$ itself. The
+gradient of the KL vanishes at $x' = x$, so $\rho$ approximates the KL attack only through the CE.
+To first order, the best \Linf\ perturbation raises
+the loss by $\varepsilon_\infty \|g\|_1$ and the best \Ltwo\ one by $\varepsilon_2 \|g\|_2$ (dual norms), so \Ltwo\ is
+predicted to be the stronger attack when
+\begin{equation}
+  \rho = \|g\|_1 / \|g\|_2 \;<\; \varepsilon_2 / \varepsilon_\infty \approx 15.9 \qquad (1 \le \rho \le \sqrt{d} \approx 55.4),
+\end{equation}
+at the training radius $8/255$. $\rho$ is small when the gradient is concentrated on few pixels; it costs one extra
+forward-backward pass. It measures a \emph{relative} vulnerability: an image with a low $\rho$ but a large margin resists
+both attacks. \rhov$(p)$ tests the hypothesis that the images with the lowest $\rho$ are those where \Ltwo\ examples are
+most informative; if it fails, \rhov$(p)$ is just another weighting and should land on the frontier of \rand$(p)$.
+\emph{A second-order reading.} Near $x$, $\mathrm{KL} \approx \frac12 \delta^\top F \delta$ with $F = J^\top(\mathrm{diag}\,\pi
+- \pi\pi^\top)J$ ($\pi$: softmax, $J$: Jacobian of the logits), so the \Ltwo\ attack, started from tiny noise, acts approximately as a power iteration towards
+the top eigenvector $v$ of $F$; in a rank-one approximation, $\mathrm{KL} \approx \frac12\lambda (v^\top\delta)^2$ and,
+by duality, \Ltwo\ is stronger on the KL when $\|v\|_1/\|v\|_2 <
+\varepsilon_2/\varepsilon_\infty$. $\rho$ uses the label-dependent $g = J^\top(\pi - e_y)$ instead of $v$, which may
+explain why it ranks images worse under the KL than under the CE (Section~\ref{sec:results}).
+
+\section{Protocol}
+\label{sec:protocol}
+
+\paragraph{Training.} PreActResNet-18 \cite{he2016} (width 64), 60 epochs, SGD (Nesterov
+0.9, weight decay $5\cdot10^{-4}$), batch 128, learning rate 0.1 divided by 10 at 50\,\% and 75\,\% of training, crop
+and flip, bf16 on one A100; the CIFAR normalisation is inside the network, so $\varepsilon$ is measured in pixel space
+$[0,1]$. Inner attack: $K = 5$ PGD steps (10 in \cite{zhang2019}, for cost) of size $2.5\,\varepsilon/K$ along
+$\mathrm{sign}(g)$ (\Linf) or $g/\|g\|_2$ (\Ltwo), $\varepsilon_\infty = 8/255$, $\varepsilon_2 = 0.5$. TRADES starts
+from $x + 0.001\,\mathcal N(0, I)$ with the model in eval mode, PGD-AT from a uniform point of the ball in train mode, with the same $K$ and cost. $\beta \in \{1, 3, 4.5, 6, 9, 12\}$ (4.5
+run later, as a control), seeds 0, 1, 2. No external data, no pre-training. APGD-CE and AutoAttack \cite{croce2020} come
+from the official \texttt{autoattack} package (commit \texttt{a392200}), in fp32. Our models are deterministic, so the
+platform's EOT changes nothing, and all variants cost one forward pass of the same network at inference.
+
+\paragraph{Three disjoint uses of the data.} Training images 0--4{,}999 are held out as validation, the other 45{,}000
+train. \textbf{Set A} (0--999): PGD-10 in both norms after each epoch; the epoch with the best sum of
+the two accuracies is kept (early stopping \cite{rice2020}). \textbf{Set B} (1{,}000--4{,}999): APGD-CE set like the
+platform (100 iterations, 1 restart) on the kept checkpoint; \emph{all comparisons and choices ($\beta$, $p$, submitted
+model) are made on B}, so B is optimistic for the configurations we kept. \textbf{Official test set}: evaluated once,
+after every decision. The platform also scores on the test set; it saw two of our checkpoints (an early 15-epoch PGD-AT model, then the final one, chosen on B), and no decision used its scores.
+
+\paragraph{Comparisons and checks.} 3 seeds per configuration (8 for \texttt{max} and \rand\ 7\,\%), mean $\pm$ standard deviation ($n-1$); one setting changes
+between compared configurations, except where noted. The $\pm$ covers training noise only; sampling the 4{,}000 images
+adds about $\pm 0.75$ point to each accuracy, but cancels largely in paired differences, for which we give a paired
+Student 95\,\% interval ($t_{0.975} = 4.30$ for 3 seeds, 2.36 for 8), computed on unrounded per-seed values. Intervals are not corrected for
+multiple comparisons: we read an isolated borderline one as suggestive. The same sign on 3 seeds has probability $1/4$
+by chance. Cost: seconds per training epoch on one A100, mean of epochs 2--3.
+Against weak attacks and gradient masking, all 94 evaluations on B pass our checks: PGD-20 $\ge$ APGD in both norms,
+accuracy $\le 5\,\%$ under 50-step PGD at $\varepsilon_\infty = 0.3$, $\|\delta\| \le \varepsilon$, pixels in $[0,1]$;
+on 52 of them, also FGSM $\ge$ PGD-20 and accuracy $\le 0.5\,\%$ at $\varepsilon_2 = 5$. A bf16 bug that blocked all
+gradients in our first TRADES runs (clean accuracy stuck near 44\,\%) was fixed, covered by a test, and all runs redone.
+
+\section{Results}
+\label{sec:results}
+
+\paragraph{The threshold on $\rho$ reduces to \Linf\ training.} On 15 PGD-AT checkpoints (5{,}000 validation images),
+\Linf\ is the worse norm (PGD-10, CE) for 98 to over 99.9\,\% of the images, and only 0.04 to
+1.6\,\% fall below the threshold. On \linf, with the KL as ground truth, 15\,\% are \Ltwo-worst, but only 3.4\,\% fall below the threshold and, on the same model, $\rho$ ranks them less well than under the CE
+(AUC 0.71 against 0.92). A ``worst norm per image'' rule, designed for the
+union of the threat models \cite{tramer2019}, thus trains mostly in \Linf, whereas the score \emph{sums} the accuracies: an image's
+\Ltwo\ robustness counts even when \Linf\ is its worse norm. We therefore kept $\rho$ only to rank images.
+
+\paragraph{Stronger \Linf\ training does not buy \Ltwo\ robustness (Figure~\ref{fig:cost}a).} From $\beta = 1$ to
+12, clean accuracy falls from 88.2 to 79.4\,\% and \Linf\ accuracy rises from 46.3 to 53.5\,\%, while \Ltwo\ accuracy
+stays within 59.4--61.2\,\%. The score peaks at $\beta = 9$, close to PGD-AT, which was not tuned (Tables~\ref{tab:main},
+\ref{tab:final}); $\beta = 4.5$ to 9 are within seed noise.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Multi-norm TRADES, $\beta = 9$ (4.5: control for \both), 60 epochs, APGD-CE on set B (\%), mean $\pm$ s.d.\
+over 3 seeds (seeds 0--2; 8 seeds for \texttt{max} and \rand\ 7\,\% in the text). $p$: share attacked in \Ltwo\
+(\texttt{max}: mean share). $\Delta$: paired score difference with \linf, mean
+[95\,\%]. Cost: time per epoch relative to \linf\ (18.0~s); $^*$not timed, same computation as a timed row (\texttt{max}:
+\both\ plus one forward pass); $^\dagger$from the training logs.}
+\label{tab:main}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcc cccc c}
+\toprule
+ & $p$ & cost & clean & \Linf\ & \Ltwo\ & score & $\Delta$ vs \linf\ [95\,\%] \\
+\midrule
+PGD-AT (\Linf)    & 0      & 1.0$^\dagger$ & 82.1 $\pm$ 1.2 & 51.6 $\pm$ 0.3 & 61.0 $\pm$ 0.1 & 112.6 $\pm$ 0.4 & $-1.1$ [$-3.1$, $+1.0$] \\
+TRADES \linf      & 0      & 1             & 80.9 $\pm$ 0.2 & \textbf{53.5} $\pm$ 0.6 & 60.2 $\pm$ 0.2 & 113.7 $\pm$ 0.7 & --- \\
+\linf, $\beta = 4.5$ & 0   & 1             & 83.8 $\pm$ 0.5 & 52.3 $\pm$ 0.2 & 60.9 $\pm$ 0.1 & 113.2 $\pm$ 0.2 & $-0.5$ [$-2.8$, $+1.8$] \\
+\rand             & 7\,\%  & 0.99$^*$      & 81.0 $\pm$ 0.3 & 53.3 $\pm$ 0.3 & 62.3 $\pm$ 0.3 & 115.6 $\pm$ 0.6 & $+1.9$ [$-1.2$, $+5.0$] \\
+\texttt{max}      & 7.4\,\%& 1.7$^*$       & 80.5 $\pm$ 0.2 & 53.4 $\pm$ 0.2 & 63.4 $\pm$ 0.2 & 116.8 $\pm$ 0.3 & $+3.1$ [$+1.7$, $+4.4$] \\
+\rand             & 25\,\% & 0.99          & 81.9 $\pm$ 0.1 & 52.7 $\pm$ 0.3 & 65.2 $\pm$ 0.4 & 117.9 $\pm$ 0.6 & $+4.2$ [$+1.4$, $+7.0$] \\
+\rand, \Ltwo\ capped at $8/255$ & 25\,\% & 0.99$^*$ & 81.4 $\pm$ 0.5 & 52.8 $\pm$ 0.4 & 63.5 $\pm$ 0.1 & 116.3 $\pm$ 0.3 & $+2.6$ [$+0.3$, $+4.9$] \\
+\rand, per batch (as SAT) & 25\,\% & 0.99$^*$      & 81.5 $\pm$ 0.4 & 52.6 $\pm$ 0.4 & 65.5 $\pm$ 0.8 & 118.0 $\pm$ 1.1 & $+4.3$ [$+3.4$, $+5.2$] \\
+\both\ $(0.75, 0.25)\beta$ & 2 att. & 1.69$^*$ & 81.9 $\pm$ 0.3 & 52.8 $\pm$ 0.2 & 65.5 $\pm$ 0.3 & 118.3 $\pm$ 0.4 & $+4.6$ [$+3.5$, $+5.6$] \\
+\rhov             & 25\,\% & 1.10          & 81.8 $\pm$ 0.1 & 52.3 $\pm$ 0.3 & 66.2 $\pm$ 0.3 & 118.5 $\pm$ 0.1 & $+4.8$ [$+3.1$, $+6.5$] \\
+\rand             & 35\,\% & 0.99$^*$      & 82.1 $\pm$ 0.3 & 52.3 $\pm$ 0.3 & 66.4 $\pm$ 0.6 & 118.7 $\pm$ 0.3 & $+5.0$ [$+3.5$, $+6.4$] \\
+\rand             & 50\,\% & 0.99$^*$      & 82.5 $\pm$ 0.3 & 51.3 $\pm$ 0.2 & 67.3 $\pm$ 0.4 & 118.6 $\pm$ 0.4 & $+4.9$ [$+2.2$, $+7.7$] \\
+\rhov             & 50\,\% & 1.10$^*$      & 82.8 $\pm$ 0.3 & 50.3 $\pm$ 0.5 & 68.5 $\pm$ 0.5 & 118.8 $\pm$ 1.0 & $+5.1$ [$+2.7$, $+7.5$] \\
+\rand             & 75\,\% & 0.99$^*$      & 84.2 $\pm$ 0.5 & 48.6 $\pm$ 0.1 & 68.8 $\pm$ 0.3 & 117.4 $\pm$ 0.4 & $+3.7$ [$+2.4$, $+5.0$] \\
+\both             & 2 att. & 1.69          & 83.4 $\pm$ 0.3 & 51.4 $\pm$ 0.4 & 68.0 $\pm$ 0.3 & \textbf{119.4} $\pm$ 0.7 & $+5.7$ [$+3.6$, $+7.7$] \\
+\ltwo             & 100\,\%& 1             & \textbf{85.3} $\pm$ 0.7 & 40.7 $\pm$ 0.4 & \textbf{69.3} $\pm$ 0.8 & 110.0 $\pm$ 0.5 & $-3.7$ [$-4.5$, $-2.9$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The weight of the \Ltwo\ term sets the score (Table~\ref{tab:main}, Figure~\ref{fig:p}a).} \both\ gains $+5.7$
+over \linf, through \Ltwo. Against \linf\ at $\beta = 4.5$, its own \Linf\ weight,
+it still gains $+6.1$ ($[4.4, 7.9]$): the \Ltwo\ term brings the gain, not the halved \Linf\ weight. Along \rand$(p)$,
+returns diminish quickly: the score plateaus between 35 and 50\,\% (compatible with a metric that weights both norms
+equally, though nothing forces the best loss weights to match it), then falls at 75\,\%, where the \Linf\ weight
+$0.25\beta$ costs 2.7 points of \Linf\ for 1.5 of \Ltwo; clean accuracy rises throughout. Sampling one attack instead of two costs little: at
+equal expected weights, \both\ minus \rand\ 50\,\% is $+0.7$ on B ($+0.4$ on test) and \both\ $(0.75, 0.25)\beta$ minus
+\rand\ 25\,\% is $+0.4$ ($[-1.8, 2.6]$). Both are within noise and positive: a small cost, of order 0.5 point, is not
+excluded. Drawing the norm per batch, as SAT \cite{madaan2021}, shows no detectable difference with drawing it per image
+($+0.1$), but the interval is wide ($[-3.5, 3.7]$).
+
+\paragraph{Large per-pixel moves explain part of the gain, not all.} \Ltwo\ perturbations move some pixels far beyond $8/255$
+(median $\|\delta\|_\infty \approx 0.13$ for APGD-\Ltwo\ on \linf), which \Linf\ training never sees. Two tests remove
+these moves. \emph{At
+evaluation}, adding $\|\delta\|_\infty \le 8/255$ to the \Ltwo\ attack (PGD-50; APGD has no such option) shrinks the
+\Ltwo-accuracy advantage of \rand\ 25\,\% over \linf\ from $+4.8$ to $+2.3$ points (48\,\% kept), and caps of 16, 32 and 64/255 give it back
+gradually ($+3.7$ $[2.5, 4.9]$, $+4.6$, $+4.8$). \emph{At training}, the same cap on the inner \Ltwo\ attack of \rand\
+25\,\% keeps the mean KL it reaches almost unchanged (0.0335 against 0.0338), yet costs 1.6 points ($[0.9, 2.3]$): 62\,\%
+of the score gain over \linf\ remains (Table~\ref{tab:main}). Both tests agree that half to two thirds of the gain
+survives without any pixel moving beyond $8/255$, inside the \Linf\ ball on which \linf\ was trained. By a rule fixed
+beforehand for the training test (decisive below 50\,\% or above 80\,\% retained), this does not settle the mechanism. Finally, the images that \rand\
+25\,\% repairs are barely more concentrated than the others (AUC 0.52 to 0.58): a criterion based on concentration, such
+as $\rho$, had little to target.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{share_p.pdf}
+\caption{Set B, mean $\pm$ s.d.\ over 3 seeds. Circles: \rand; diamonds: \rhov; triangle: \texttt{max}; squares:
+\both\ (two attacks); cross: norm drawn per batch. (a) Score against the share $p$ attacked in \Ltwo, i.e.\ the weight
+of the \Ltwo\ KL (dots: seeds; dashed: not measured). (b) The plane of the two accuracies: the black line is the
+frontier of \rand$(p)$; grey diagonals: equal score, every 2 points; inset: zoom (means only).}
+\label{fig:p}
+\end{figure}
+
+\paragraph{$\rho$ stays on the frontier; the oracle \texttt{max} leaves it by 1 point (Figure~\ref{fig:p}b).} Ranking by $\rho$ shifts robustness from
+\Linf\ to \Ltwo\ in all 6 paired comparisons on B and all 3 on the test set, with no detectable net effect on
+the score: \rhov\ minus \rand\ is $+0.6$ (25\,\%) and $+0.2$ (50\,\%) on B ($[-0.7, 1.8]$; $[-2.9, 3.3]$ does not exclude 2 to 3 points), and $0.0$ on the test set at 25\,\% ($[-1.5, 1.4]$). \rhov\ 25\,\% lies on the
+frontier, \rhov\ 50\,\% 0.6 point of \Ltwo\ accuracy above it, within the seed spread. \texttt{max}, the oracle version
+of the criterion, keeps one KL per image, so against \rand\ 7\,\% it isolates the choice of images. On 8 seeds (5 added
+after the first 3, by a rule fixed beforehand; all 8 reported), it scores $+1.0$ above \rand\ 7\,\% ($[0.6, 1.4]$, positive for every seed), entirely through
+\Ltwo\ accuracy: an oracle choice of images helps, by about one point. But it sends too few images to \Ltwo: it loses 2.6 points to \both\ on B ($[-3.8, -1.4]$) and 2.0 on the test set ($[-3.4,
+-0.6]$), and \rand\ 25\,\%, with one attack, beats it on test ($+1.3$, $[0.8, 1.7]$; not significant on B). For a
+sum of accuracies, the worst case is the wrong target, and the second attack is better spent in \both.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{cost_epochs.pdf}
+\caption{Set B, mean $\pm$ s.d.\ over 3 seeds (dots: seeds). (a) \linf\ against $\beta$ (band: PGD-AT). (b) Score
+against time per epoch relative to \linf\ (hollow: not timed). (c) Same configuration and seed, 60 then 100 epochs.}
+\label{fig:cost}
+\end{figure}
+
+\paragraph{Cost and training length (Figure~\ref{fig:cost}b, c).} Mixing at random is the cheapest way to the gain: \rand\
+costs 0.99$\times$ \linf, \rhov\ 1.10$\times$ (one extra pass for $\rho$), \both\ 1.69$\times$ (single timings). We
+carried 25\,\% forward as the smallest share that captures most of the gain, a choice made after seeing 50\,\%. At 100
+epochs no TRADES configuration gains measurably ($+0.4$, $+0.9$, $-0.3$ for \linf, \rand\ 25\,\%, \both), and \both\ at 60
+epochs is not distinguishable from \rand\ 25\,\% at 100 (equal total cost). On A, the score peaks at epochs 76 to 98,
+then drops: weak evidence (1{,}000 images) of robust overfitting \cite{rice2020}.
+
+\paragraph{Final evaluation (Table~\ref{tab:final}).} \textbf{The conclusions hold on the test set.} Every configuration
+loses 1.4 to 2.3 points from B to test; the paired gains over \linf\ keep their sign (Table~\ref{tab:final}). The submitted checkpoint (\both, seed
+1, the best of three seeds on B) goes from 119.9 to 117.35, consistent with that selection; the platform scores it
+117.41. \textbf{Full AutoAttack} lowers its test score by 4.2 points, all through APGD-T; FAB-T and the black-box Square
+find at most one further error (no sign of gradient masking). On 3 seeds and the first 1{,}000 test images, it removes 5.7 points from \linf\ against 4.4 to 5.0 for \rand\
+25\,\%, \rand\ 50\,\% and \both, again with no further error from FAB-T or Square (24 runs). On these same images,
+the gains over \linf\ are $+4.9$, $+5.1$ and $+6.2$ under APGD-CE and $+5.8$, $+6.4$ and $+6.9$ under AutoAttack (all
+intervals above 0): AutoAttack does not reduce them. On \texttt{max} (seed 1, full test set) it removes 4.8 points, again all through APGD-T.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Official test set (10{,}000 images), evaluated once after all choices were frozen. Top: APGD-CE set like the
+platform, mean $\pm$ s.d.\ over 3 seeds. Bottom: submitted checkpoint, APGD-CE / standard AutoAttack, on the test set and on B
+(APGD-CE starts at random: 117.35 in the main run, 117.33 here).}
+\label{tab:final}
+\begin{tabular}{l ccccc}
+\toprule
+ & clean & \Linf\ & \Ltwo\ & score & $\Delta$ vs \linf\ [95\,\%] \\
+\midrule
+PGD-AT              & \testPgdClean   & \testPgdInf   & \testPgdTwo   & \testPgdScore & \testPgdDelta \\
+TRADES \linf        & \testLinfClean  & \testLinfInf  & \testLinfTwo  & \testLinfScore & \testLinfDelta \\
+\texttt{max}        & \testMaxClean   & \testMaxInf   & \testMaxTwo   & \testMaxScore & \testMaxDelta \\
+\rand\ 25\,\%       & \testRandpClean & \testRandpInf & \testRandpTwo & \testRandpScore & \testRandpDelta \\
+\rhov\ 25\,\%       & \testRhopClean  & \testRhopInf  & \testRhopTwo  & \testRhopScore & \testRhopDelta \\
+\rand\ 50\,\%       & \testRandfClean & \testRandfInf & \testRandfTwo & \testRandfScore & \testRandfDelta \\
+\both               & \testBothClean  & \testBothInf  & \testBothTwo  & \testBothScore & \testBothDelta \\
+\midrule
+\multicolumn{6}{l}{\emph{Submitted checkpoint, APGD-CE / AutoAttack}} \\
+\both\ (submitted), test  & \subTestClean   & \subTestApgdInf\ / \subTestAaInf     & \subTestApgdTwo\ / \subTestAaTwo     & \subTestApgdScore\ / \subTestAaScore & \\
+\both\ (submitted), B     & \subValClean    & \subValApgdInf\ / \subValAaInf       & \subValApgdTwo\ / \subValAaTwo       & \subValApgdScore\ / \subValAaScore & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Unsuccessful cases and limitations}
+
+\begin{itemize}
+  \item \textbf{What failed.} The threshold on $\rho$; ranking by $\rho$, not distinguishable from random selection at $p =
+        25\,\%$; the worst norm per image as a training rule (\texttt{max}); 100 epochs for TRADES.
+  \item \textbf{Selection.} $\beta$, $p$ and the submitted checkpoint were chosen on B, which produces every number of
+        Section~\ref{sec:results}; only Table~\ref{tab:final} is free of this bias. $\beta$ was tuned on \linf; a later grid of the
+        two weights of \both, with a rule fixed beforehand, kept $(4.5; 4.5)$. The B-to-test gap mixes selection with the change of images (the early PGD-AT
+        checkpoint, never selected on B: 110.3 on B, 108.0 on the platform), so we cannot isolate it.
+  \item \textbf{Scope.} One architecture; $K = 5$ inner steps, not checked with a stronger inner attack; $\beta = 9$ for \rand\ and \rhov; 3 seeds (8 for \texttt{max} and \rand\ 7\,\%), so $\pm 1$ point is noise. One cheap criterion ($\rho$) and one oracle (\texttt{max}) were tested; we did not re-implement
+        SAT, E-AT or MSD. All comparisons use 60 epochs; at 100, PGD-AT (one seed) gains $+3.1$ and ends 0.4 point above
+        \linf\ (not explored).
+  \item \textbf{Threat model.} Training uses $\varepsilon_\infty = 8/255$, slightly above the 0.03 of the evaluation;
+        comparisons use APGD-CE, the platform's attack, which AutoAttack lowers by 4.4 to 5.7 points.
+\end{itemize}
+
+\section{Conclusion}
+
+With one attack per image and a score that sums two accuracies, what matters first is having an \Ltwo\ term: drawing the
+norm at random per image optimises, in expectation, the objective of training against both norms with weights
+$(1-p, p)$, and at the cost of \linf\ it recovers most of the gain ($+4.9$ of $+5.7$ at 50\,\%). Beyond
+that, the choices we tested move the score by about 1 point at most on average: ranking the images by $\rho$ only moves the model
+along the same frontier (shown at 25\,\%, inconclusive at 50\,\%), and the oracle choice of the worst norm adds 1.0 point at equal share
+(8 seeds, interval above 0), while underweighting \Ltwo. An absolute-vulnerability criterion ($\varepsilon_2\|g\|_2$) and a
+KL-consistent one (built on $v$) remain open.
+% Pre-written before step 9b results (28/11), rule in scripts/collect_step9.py:
+%  - established (CI > 0): "adds X [lo, hi] points at equal share (8 seeds)"
+%  - bounded (CI contains 0): "adds less than hi points at equal share (8 seeds)"
+
+{\scriptsize
+\begin{multicols}{2}
+\begin{thebibliography}{10}\setlength{\itemsep}{0pt}
+\bibitem{croce2020} F. Croce, M. Hein. Reliable evaluation of adversarial robustness with an ensemble of diverse parameter-free attacks. \textit{ICML}, 2020.
+\bibitem{he2016} K. He, X. Zhang, S. Ren, J. Sun. Identity mappings in deep residual networks. \textit{ECCV}, 2016.
+\bibitem{croce2022} F. Croce, M. Hein. Adversarial robustness against multiple and single $l_p$-threat models via quick fine-tuning of robust classifiers. \textit{ICML}, 2022.
+\bibitem{jiang2024} E. Jiang, G. Singh. RAMP: Boosting adversarial robustness against multiple $l_p$ perturbations for universal robustness. \textit{NeurIPS}, 2024.
+\bibitem{madaan2021} D. Madaan, J. Shin, S. J. Hwang. Learning to generate noise for multi-attack robustness. \textit{ICML}, 2021.
+\bibitem{madry2018} A. Madry et al. Towards deep learning models resistant to adversarial attacks. \textit{ICLR}, 2018.
+\bibitem{maini2020} P. Maini, E. Wong, J. Z. Kolter. Adversarial robustness against the union of multiple perturbation models. \textit{ICML}, 2020.
+\bibitem{rice2020} L. Rice, E. Wong, J. Z. Kolter. Overfitting in adversarially robust deep learning. \textit{ICML}, 2020.
+\bibitem{tramer2019} F. Tramèr, D. Boneh. Adversarial training and robustness for multiple perturbations. \textit{NeurIPS}, 2019.
+\bibitem{zhang2019} H. Zhang et al. Theoretically principled trade-off between robustness and accuracy. \textit{ICML}, 2019.
+\end{thebibliography}
+\end{multicols}}
+
+\end{document}

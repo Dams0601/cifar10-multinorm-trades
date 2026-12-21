@@ -1,0 +1,9 @@
+# Chronométrage de l'attaque à norme choisie par image (une seule attaque sur le batch, voir trades.kl_attack).
+# 3 epochs par variante, β = 9, seed 0, même GPU et même job : on compare time_s (temps d'entraînement seul) des
+# epochs 2 et 3 (l'epoch 1 inclut le préchauffage cuDNN). Avant la correction (runs de l'étape 2, sous-batchs
+# attaqués l'un après l'autre) : linf 17,4 / rand25 25,1 / rho25 27,0 / both 30,3 s par epoch.
+# Attendu : rand25 ≈ linf, rho25 ≈ linf + 10 % (passe pour ρ), both inchangé.  → sbatch --time=01:00:00
+--name bench_linf --method trades --variant linf --beta 9 --steps 5 --epochs 3 --schedule piecewise --lr-max 0.1 --seed 0
+--name bench_rand25 --method trades --variant rand --p 0.25 --beta 9 --steps 5 --epochs 3 --schedule piecewise --lr-max 0.1 --seed 0
+--name bench_rho25 --method trades --variant rho --p 0.25 --beta 9 --steps 5 --epochs 3 --schedule piecewise --lr-max 0.1 --seed 0
+--name bench_both --method trades --variant both --beta 9 --steps 5 --epochs 3 --schedule piecewise --lr-max 0.1 --seed 0

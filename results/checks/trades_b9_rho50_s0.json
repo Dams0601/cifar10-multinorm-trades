@@ -1,0 +1,24 @@
+{
+ "project_dir": "/home/damieroy/masteriasd-datalab-project-a3-group-6/runs/trades_b9_rho50_s0/best",
+ "split": "val",
+ "offset": 1000,
+ "config": {
+  "arch": "preact18",
+  "width": 64
+ },
+ "n": 4000,
+ "stochastic": false,
+ "eot": 1,
+ "draws": 1,
+ "clean": 0.831,
+ "pgd20_Linf": 0.5225,
+ "fgsm_Linf": 0.5705,
+ "ok_fgsm_ge_pgd20_Linf": true,
+ "pgd20_L2": 0.694,
+ "fgsm_L2": 0.70175,
+ "ok_fgsm_ge_pgd20_L2": true,
+ "acc_linf_eps0.3": 0.0,
+ "ok_eps0.3_near_0": true,
+ "acc_l2_eps5": 0.005,
+ "ok_l2_eps5_near_0": true
+}

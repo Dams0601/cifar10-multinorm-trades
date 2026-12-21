@@ -1,0 +1,35 @@
+{
+ "project_dir": "/home/damieroy/masteriasd-datalab-project-a3-group-6/runs/trades_b9_both_s2/best",
+ "split": "test",
+ "offset": 0,
+ "config": {
+  "arch": "preact18",
+  "width": 64
+ },
+ "n": 10000,
+ "stochastic": false,
+ "eot": 1,
+ "draws": 1,
+ "clean": 0.8142,
+ "apgd_Linf": 0.5073,
+ "time_apgd_Linf_s": 50.1,
+ "check_Linf": {
+  "max_norm": 0.030000001192092896,
+  "budget_ok": true,
+  "range_ok": true
+ },
+ "pgd20_Linf": 0.5198,
+ "ok_pgd20_ge_apgd_Linf": true,
+ "apgd_L2": 0.6673,
+ "time_apgd_L2_s": 51.1,
+ "check_L2": {
+  "max_norm": 0.5000002384185791,
+  "budget_ok": true,
+  "range_ok": true
+ },
+ "pgd20_L2": 0.6722,
+ "ok_pgd20_ge_apgd_L2": true,
+ "score": 117.46,
+ "acc_linf_eps0.3": 0.0,
+ "ok_eps0.3_near_0": true
+}

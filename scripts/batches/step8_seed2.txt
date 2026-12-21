@@ -1,0 +1,15 @@
+# Étape 8 (seed 2) : réponses à la relecture du rapport (27/11). Mesure sur la validation 1000-4999 seulement.
+# Cadrage : en espérance sur le tirage, rand(p) optimise CE + β[(1−p) KL∞ + p KL₂] = both avec les poids ((1−p)β, pβ).
+# (a) both (6,75 ; 2,25) : même objectif moyen que rand 25 %, sans tirage → both − rand 25 % = coût de la variance (P1).
+# (b) rand 35 % et 75 % : complètent la courbe L∞/L2 de rand (0, 7, 25, 50, 100 % déjà faits) ; les points ρ
+#     (25 et 50 %) sont-ils sur cette courbe ? (P2) ; 75 % remplace le segment 50-100 non mesuré de la figure 2 (P11).
+# (c) rand_batch 25 % : toute la batch dans une même norme (comme E-AT / SAT), même objectif moyen que rand 25 %,
+#     variance plus forte → seule différence avec la littérature (P6).
+# Règle fixée AVANT les résultats : ces runs servent seulement à décrire ; tous sont rapportés (moyenne ± s.d.,
+# différences appariées par seed avec IC de Student à 95 %) ; aucune sélection ; le checkpoint soumis
+# (trades_b9_both_s1) ne change pas ; le test n'est pas utilisé pour ces runs.
+# 4 runs ≈ 33 + 3 × 20 min sur A100 → sbatch --time=02:30:00
+--name trades_both_i6p75_l2p25_s2 --variant both --beta 9 --beta-inf 6.75 --beta-l2 2.25 --method trades --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_b9_rand35_s2 --variant rand --p 0.35 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_b9_rand75_s2 --variant rand --p 0.75 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2
+--name trades_b9_randb25_s2 --variant rand_batch --p 0.25 --method trades --beta 9 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 2

@@ -1,0 +1,5 @@
+# Étape 1 relancée (seed 1) après la correction du bug bf16 (commit 2d4ec33) : TRADES L∞, β ∈ {1, 3, 6}
+# pgd_pw60_s1 n'est pas relancé : PGD-AT n'était pas touché par le bug. ~25 min par run sur A100 → --time=02:00:00
+--name trades_b1_s1 --method trades --variant linf --beta 1 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b3_s1 --method trades --variant linf --beta 3 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
+--name trades_b6_s1 --method trades --variant linf --beta 6 --steps 5 --epochs 60 --schedule piecewise --lr-max 0.1 --seed 1
